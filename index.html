@@ -513,10 +513,10 @@ function render() {
     toggleBtn.style.display = "";
     toggleBtn.textContent = showPaid ? "Masquer les payés" : "Afficher les payés";
   } else if (tab === "paye") {
-    const totA = store.paye.find(c=>c.id==="anais").items.reduce((t,i)=>t+i.amount,0);
-    const totS = store.paye.find(c=>c.id==="seb").items.reduce((t,i)=>t+i.amount,0);
-    big.textContent = fmt(totA + totS);
-    sub.textContent = "par paye · Anaïs " + fmt(totA) + " · Seb " + fmt(totS);
+    const dueA = store.paye.find(c=>c.id==="anais").items.filter(i=>!i.paid).reduce((t,i)=>t+i.amount,0);
+    const dueS = store.paye.find(c=>c.id==="seb").items.filter(i=>!i.paid).reduce((t,i)=>t+i.amount,0);
+    big.textContent = fmt(dueA + dueS);
+    sub.textContent = "reste à déduire · Anaïs " + fmt(dueA) + " · Seb " + fmt(dueS);
     toggleBtn.style.display = "none";
   } else {
     const tot = store.epargne.reduce((s,c) => s + c.items.filter(i=>!i.paid).reduce((t,i)=>t+i.amount,0), 0);
@@ -595,8 +595,8 @@ function catCard(cat) {
       <div class="cat-name">${esc(cat.name)}${cat.note ? `<span class="cat-note"> — ${esc(cat.note)}</span>` : ""}</div>
       <div class="cat-head-right">
         ${isPaye
-          ? `<span class="progress">${doneCount}/${cat.items.length}</span>
-             <div class="cat-total" style="color:${doneCount === cat.items.length && cat.items.length > 0 ? "#5FBF7A" : "#E8ECF1"}">${fmt(total)}</div>`
+          ? `<span class="progress">${doneCount}/${cat.items.length} · total ${fmt(total)}</span>
+             <div class="cat-total" style="color:${due > 0 ? "#E8ECF1" : "#5FBF7A"}">${fmt(due)}</div>`
           : `<div class="cat-total" style="color:${due > 0 ? "#E8ECF1" : "#5FBF7A"}">${fmt(due)}</div>`}
       </div>
     </div>
